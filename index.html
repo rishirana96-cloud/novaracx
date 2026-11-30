@@ -1397,7 +1397,7 @@ body>header .nav-links a{color:#53655b}body>header .nav-links a:hover,body>heade
 <script src="assets/home-handoff.js" defer></script>
 <style id="novara-light-header-logo-contrast">
 body > header, body > header.scrolled { background: #e9eee6 !important; border-bottom: 1px solid #d8e0d5 !important; }
-body > header .logo img { filter: none; background: transparent; padding: 0; border-radius: 0; width: 34px; height: 34px; object-fit: contain; }
+body > header .logo img { filter: none; background: transparent; padding: 0; border-radius: 0; width: 46px; height: 46px; object-fit: contain; }
 body > header .logo, body > header .logo span { color: #14251b !important; }
 body > header .logo span b { color: #779681 !important; }
 body > header .nav-links a { color: #506357 !important; }
@@ -1405,6 +1405,12 @@ body > header .nav-links a:hover, body > header .nav-links a.active { color: #17
 body > header .nav-links a.nav-cta { background: #103426 !important; color: #f4f7f2 !important; }
 body > header .hamb span { background: #173a27 !important; }
 @media (max-width: 768px) { body > header .nav-links { background: #e9eee6 !important; } }
+body > header .logo { gap: 11px; flex-shrink: 0; }
+body > header .logo span { font-size: 1.55rem !important; line-height: 1.1; }
+@media (max-width: 480px) {
+  body > header .logo img { width: 40px; height: 40px; }
+  body > header .logo span { font-size: 1.35rem !important; }
+}
 </style>
 </head>
 <body>
