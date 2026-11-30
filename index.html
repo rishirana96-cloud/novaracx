@@ -1396,8 +1396,15 @@ body>header .nav-links a{color:#53655b}body>header .nav-links a:hover,body>heade
 </style>
 <script src="assets/home-handoff.js" defer></script>
 <style id="novara-light-header-logo-contrast">
-/* Preserve the approved mint artwork on a contrasting forest-green tile. */
-body > header .logo img { filter: none; box-sizing: border-box; width: 40px; height: 40px; padding: 3px; border-radius: 10px; background: #103c2b; object-fit: contain; }
+body > header, body > header.scrolled { background: #103426 !important; border-bottom: 1px solid rgba(190,220,200,.16) !important; }
+body > header .logo img { filter: none; background: transparent; padding: 0; border-radius: 0; width: 34px; height: 34px; object-fit: contain; }
+body > header .logo, body > header .logo span { color: #f3f7f2 !important; }
+body > header .logo span b { color: #a9cbb5 !important; }
+body > header .nav-links a { color: #d9e5dd !important; }
+body > header .nav-links a:hover, body > header .nav-links a.active { color: #fff !important; background: rgba(190,220,200,.1) !important; }
+body > header .nav-links a.nav-cta { background: #b7d7c1 !important; color: #103426 !important; }
+body > header .hamb span { background: #e8f2eb !important; }
+@media (max-width: 768px) { body > header .nav-links { background: #103426 !important; } }
 </style>
 </head>
 <body>
