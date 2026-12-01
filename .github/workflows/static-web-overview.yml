@@ -1,0 +1,94 @@
+name: Make web overview PDF friendly
+on:
+  push:
+    paths: ['.github/workflows/static-web-overview.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build three static web slides
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('aurora731.html')
+          s=p.read_text()
+          a=s.index('<section id="slide-9"')
+          b=s.index('<section id="slide-13"',a)
+          mobile=s[b:s.index('<section id="slide-19"',b)]
+          def head(n,title,sub):
+           return f'<section id="slide-{n}" class="slide pdf-web" data-title="{title}"><header class="masthead"><div class="wordmark"><img src="assets/logo-mark.png" alt=""><span>Novara <b>CX</b></span></div><span class="masthead-note">NovaraDesk / Web</span></header><div class="pw-heading"><h2>{title}</h2><p>{sub}</p></div>'
+          def photo(name,alt):
+           return f'<figure class="pw-shot"><img src="assets/deck-web-20261201/{name}.webp" alt="{alt}"></figure>'
+          def item(h,p):
+           return f'<div class="pw-point"><h3>{h}</h3><p>{p}</p></div>'
+          def foot(n):
+           return f'<footer class="footer"><span>NovaraDesk · Demo workspace · Sample data</span><span class="folio">{n:02} / 19</span></footer></section>'
+          one=head(9,'NovaraDesk workspace','A clear view of the support queue and the work ahead.')
+          one+='<div class="pw-layout">'+photo('workspace','Ticket queue with expanded sidebar')+'<aside>'+item('Navigate with clarity','Keep queues, channels and team views within reach.')+item('See who owns it','Review ticket assignment, status and response timing.')+item('Prioritise the next step','Find requests that need attention and follow them through.')+'</aside></div>'+foot(9)
+          two=head(10,'Conversation &amp; handoff','Continue the conversation with the context intact.')
+          two+='<div class="pw-layout">'+photo('conversation','Customer conversation showing the AI-to-human handoff')+'<aside>'+item('Preserved context','Read the earlier AI conversation before responding.')+item('Human ownership','Keep the assigned agent, status and timing visible.')+item('AI assist','Access reply suggestions and writing support from the ticket workspace.')+'</aside></div>'+foot(10)
+          three=head(11,'Visibility &amp; control','Monitor support performance and improve the operation.')
+          three+='<div class="pw-layout">'+photo('analytics','NovaraDesk analytics dashboard with expanded sidebar')+'<aside class="pw-capabilities">'+item('Reporting','Build focused reports and export the results.')+item('QA audits','Review conversation quality and track follow-ups.')+item('Knowledge base','Maintain approved answers for your AI.')+item('Customer profiles','Connect history, tickets and satisfaction.')+item('AI controls','Manage instructions, tests and published versions.')+'</aside></div>'+foot(11)
+          s=s[:a]+one+two+three+s[b:]
+          # Remove screenshot switching and lightbox code entirely.
+          s=re.sub(r'<script>(?:(?!</script>).)*const opener=document\.createElement\(\'dialog\'\)(?:(?!</script>).)*</script>','',s,flags=re.S)
+          for old in range(13,21):
+           s=s.replace(f'id="slide-{old}"',f'id="slide-{old-1}"')
+          s=re.sub(r'(<span class="folio">)(\d+) / 20(</span>)',lambda m:m[1]+f'{int(m[2])-1 if int(m[2])>=13 else int(m[2]):02} / 19'+m[3],s)
+          s=s.replace('>1 / 20</output>','>1 / 19</output>')
+          css='''
+          /* Static, print-first web overview: one primary screenshot per slide. */
+          .pdf-web{background:#f5f2ea;color:#183c31}
+          .pdf-web .pw-heading{margin-top:28px}
+          .pdf-web .pw-heading h2{font-size:46px;line-height:1.12;letter-spacing:-1.2px;margin:0}
+          .pdf-web .pw-heading>p{font-size:20px;line-height:1.4;color:#6b796e;margin-top:11px}
+          .pw-layout{display:grid;grid-template-columns:1000px 1fr;gap:34px;align-items:center;margin-top:35px}
+          .pw-shot{display:block;position:relative;margin:0;overflow:hidden;border:1px solid #cdd7ca;border-radius:12px;background:#f5f8f4;box-shadow:0 13px 35px #183c3110;line-height:0}
+          .pw-shot img{display:block;width:100%;height:auto}
+          .pw-point{margin-bottom:28px}
+          .pw-point:last-child{margin-bottom:0}
+          .pw-point h3{font:600 23px/1.2 Arial,sans-serif;letter-spacing:-.3px;margin:0 0 8px;color:#234d3b}
+          .pw-point p{font-size:18px;line-height:1.48;color:#718071;margin:0}
+          .pw-capabilities .pw-point{margin-bottom:19px;padding-bottom:15px;border-bottom:1px solid #d9e0d3}
+          .pw-capabilities .pw-point:last-child{border:0;padding-bottom:0;margin-bottom:0}
+          .pw-capabilities .pw-point h3{font-size:21px;margin-bottom:5px}
+          .pw-capabilities .pw-point p{font-size:17px;line-height:1.4}
+          @media print{.pw-layout{break-inside:avoid}.pw-shot{box-shadow:none}.pdf-web figure{cursor:default}}
+          '''
+          s=s.replace('</head>','<style>'+css+'</style></head>',1)
+          assert len(re.findall(r'<section id="slide-\d+"',s))==19
+          assert s.count('class="slide pdf-web"')==3
+          assert 'const opener=' not in s
+          newmobile=s[s.index('<section id="slide-12"'):s.index('<section id="slide-18"')]
+          def norm(t):
+           t=re.sub(r'id="slide-\d+"','id="slide-X"',t)
+           return re.sub(r'(<span class="folio">)\d+ / \d+(</span>)',r'\1X\2',t)
+          assert norm(mobile)==norm(newmobile),'Mobile section changed'
+          p.write_text(s)
+          print('Three static web slides. Mobile section unchanged.')
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/static-web-overview.yml
+          git add aurora731.html
+          git commit -m "Focus web overview on three static PDF-ready screenshots"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deployment
+        uses: actions/deploy-pages@v4
