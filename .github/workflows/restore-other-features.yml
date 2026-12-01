@@ -1,0 +1,64 @@
+name: Restore other features slide
+on:
+  push:
+    paths: ['.github/workflows/restore-other-features.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore the visual features slide
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re,subprocess
+          p=Path('aurora731.html')
+          s=p.read_text()
+          original=subprocess.check_output(['git','show','91a76daa7da4bf89e34596481755fa8077aaa561:aurora731.html'],text=True)
+          a=original.index('<section id="slide-12"')
+          b=original.index('<section id="slide-13"',a)
+          feature=original[a:b].replace('More ways to manage CX','Other features')
+          assert 'fx-grid' in feature
+          insert=s.index('<section id="slide-12"')
+          mobile=s[insert:s.index('<section id="slide-18"',insert)]
+          for old in range(19,11,-1):
+           s=s.replace(f'id="slide-{old}"',f'id="slide-{old+1}"')
+          s=re.sub(r'(<span class="folio">)(\d+) / 19(</span>)',lambda m:m[1]+f'{int(m[2])+1 if int(m[2])>=12 else int(m[2]):02} / 20'+m[3],s)
+          s=s.replace('>1 / 19</output>','>1 / 20</output>')
+          insert=s.index('<section id="slide-13"')
+          s=s[:insert]+feature+s[insert:]
+          assert s.count('class="fx-item ')==4
+          assert len(re.findall(r'<section id="slide-\d+"',s))==20
+          newmobile=s[s.index('<section id="slide-13"'):s.index('<section id="slide-19"')]
+          def norm(t):
+           t=re.sub(r'id="slide-\d+"','id="slide-X"',t)
+           return re.sub(r'(<span class="folio">)\d+ / \d+(</span>)',r'\1X\2',t)
+          assert norm(mobile)==norm(newmobile)
+          p.write_text(s)
+          print('Restored the visual Other features slide. Mobile unchanged.')
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/restore-other-features.yml
+          git add aurora731.html
+          git commit -m "Restore standalone Other features slide with visual previews"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deployment
+        uses: actions/deploy-pages@v4
