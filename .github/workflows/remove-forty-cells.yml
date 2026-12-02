@@ -1,0 +1,30 @@
+name: Remove 40 percent cells
+on:
+  push:
+    paths: ['.github/workflows/remove-forty-cells.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('aurora731.html');s=p.read_text()
+          a=s.index('<section id="slide-14"');b=s.index('<section id="slide-15"',a);t=s[a:b]
+          t=t.replace('<th>40% AI</th>','')
+          t=t.replace('<td>₹19,001 <small>9%</small></td>','',1)
+          t=t.replace('<td>₹53,001 <small>26%</small></td>','',1)
+          assert '40% AI' not in t
+          s=s[:a]+t+s[b:];p.write_text(s)
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/remove-forty-cells.yml
+          git add aurora731.html
+          git commit -m "Remove 40 percent header and matching savings cells"
+          git push
