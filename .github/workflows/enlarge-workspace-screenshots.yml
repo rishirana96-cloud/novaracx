@@ -1,0 +1,65 @@
+name: Enlarge workspace screenshots
+on:
+  push:
+    paths: ['.github/workflows/enlarge-workspace-screenshots.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make screenshot slides taller and more readable
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('aurora731.html');s=p.read_text()
+          for n in (9,10,11):
+           a=s.index(f'<section id="slide-{n}"');b=s.index('<section id=',a+1)
+           t=s[a:b];assert 'class="slide pdf-web"' in t
+           t=t.replace('class="slide pdf-web"','class="slide pdf-web" data-slide-height="1120"',1)
+           s=s[:a]+t+s[b:]
+          css='''
+          /* Larger screenshot pages: keep interface text readable at a fixed PDF width. */
+          .pdf-web[data-slide-height="1120"]{height:1120px}
+          .pdf-web[data-slide-height="1120"] .pw-heading h2{font-size:52px;line-height:1.12}
+          .pdf-web[data-slide-height="1120"] .pw-heading>p{font-size:22px;line-height:1.45;margin-top:12px}
+          .pdf-web[data-slide-height="1120"] .pw-layout{display:flex;flex-direction:column;align-items:stretch;gap:27px;margin-top:28px}
+          .pdf-web[data-slide-height="1120"] .pw-shot{width:100%;border-radius:13px}
+          .pdf-web[data-slide-height="1120"] .pw-shot img{width:100%;height:auto}
+          .pdf-web[data-slide-height="1120"] .pw-layout>aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px;padding-top:21px;border-top:1px solid #d4dece}
+          .pdf-web[data-slide-height="1120"] .pw-point{margin:0;padding:0;border:0}
+          .pdf-web[data-slide-height="1120"] .pw-point h3{font-size:25px;line-height:1.2;margin-bottom:10px}
+          .pdf-web[data-slide-height="1120"] .pw-point p{font-size:20px;line-height:1.45}
+          @page workspaceDetail{size:15in 11.666667in;margin:0}
+          @media print{
+          .slide.pdf-web[data-slide-height="1120"],body.overview .slide.pdf-web[data-slide-height="1120"]{page:workspaceDetail;height:1120px!important;min-height:1120px!important}
+          }
+          '''
+          s=s.replace('</head>','<style id="full-width-workspace-screenshots">'+css+'</style></head>',1)
+          assert s.count('data-slide-height="1120"')>=3
+          p.write_text(s)
+          print('Slides 9–11 now have full-width screenshots and supporting points below.')
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/enlarge-workspace-screenshots.yml
+          git add aurora731.html
+          git commit -m "Make workspace screenshot slides taller with full-width images"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deployment
+        uses: actions/deploy-pages@v4
