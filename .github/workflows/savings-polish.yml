@@ -1,0 +1,29 @@
+name: Polish savings layout
+on:
+  push:
+    paths: ['.github/workflows/savings-polish.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Balance typography and spacing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('aurora731.html');s=p.read_text()
+          a=s.index('<section id="slide-14"');b=s.index('<section id="slide-15"',a)
+          t=s[a:b].replace('<th>50% AI</th>','<th>50% AI · Base case</th>')
+          s=s[:a]+t+s[b:]
+          s=s.replace('</head>','<style id="savings-layout-polish">'+"#slide-14 .read-saving-title{min-height:138px;margin:28px 0 16px;padding-right:255px;box-sizing:border-box}\n#slide-14 .read-saving-title h2{font-size:45px;line-height:1.15;letter-spacing:-1.5px}\n#slide-14 .read-saving-title p{margin-top:15px;font-size:21px;line-height:1.35}\n#slide-14 .read-saving-title p strong{font-size:18px;color:#536b52;margin-top:7px}\n#slide-14 .read-cost-heading{top:110px;padding-left:24px;width:218px;border-left:1px solid #c6d2bd;text-align:center}\n#slide-14 .read-cost-heading strong{font-size:72px;margin:3px 0 5px}\n#slide-14 .read-cost-heading span{font-size:16px;letter-spacing:.3px}\n#slide-14 .read-cost-row{grid-template-columns:395px 1fr 185px 135px;gap:22px;min-height:95px}\n#slide-14 .read-cost-row strong{font-size:25px;line-height:1.2}\n#slide-14 .read-cost-row div>span{font-size:18px;margin-top:7px}\n#slide-14 .read-cost-row b{font-size:36px}\n#slide-14 .read-bar{height:30px;background:#e3e7dc}\n#slide-14 .read-badge{font-size:21px;line-height:1.2;text-align:center;border-left:1px solid #d1dac8;padding-left:16px}\n#slide-14 .read-cost-best{border-bottom:2px solid #7b9b78;background:linear-gradient(90deg,transparent 0%,#e6eddd 100%)}\n#slide-14 .read-saving-table{margin-top:24px}\n#slide-14 .read-saving-table h3{font-size:27px;margin-bottom:12px}\n#slide-14 .read-saving-table th,#slide-14 .read-saving-table td{padding:13px 13px}\n#slide-14 .read-saving-table thead{font-size:19px}\n#slide-14 .read-saving-table tbody th{font-size:22px}\n#slide-14 .read-saving-table tbody td{font-size:24px;font-variant-numeric:tabular-nums}\n#slide-14 .read-saving-table small{display:inline-block;font-size:19px;min-width:42px;margin-left:12px;color:#4d674c}\n#slide-14 .read-saving-table th:nth-child(3),#slide-14 .read-saving-table td:nth-child(3){border-left:1px solid #b5c7a8;border-right:1px solid #b5c7a8;background:#e6eddc}\n#slide-14 .read-saving-table thead th:nth-child(3){color:#275c3a}\n#slide-14 .read-saving-notes{font-size:17px;line-height:1.4;margin-top:14px}\n#slide-14 .read-saving-footer{font-size:15px;margin-top:15px}\n"+'</style></head>',1)
+          p.write_text(s)
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/savings-polish.yml
+          git add aurora731.html
+          git commit -m "Polish savings alignment and base case hierarchy"
+          git push
