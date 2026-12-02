@@ -1,0 +1,49 @@
+name: Fix Modoante student examples
+on:
+  push:
+    paths: ['.github/workflows/modoante-student-fix.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('aurora731-modoante.html');s=p.read_text()
+          a=s.index('<section id="slide-4"');b=s.index('<section id="slide-6"',a);t=s[a:b]
+          changes={
+          'Small questions. A lot taken care of.':'Student questions.<br>Clear next steps.',
+          'Grounded in your business.':'Grounded in Modoante.',
+          'Help them choose.':'Explore courses.',
+          'Keep them informed.':'Explain requirements.',
+          'Make the next step clear.':'Capture the enquiry.',
+          'CUSTOMER':'STUDENT',
+          'Listen &amp; de-escalate':'Understand the student',
+          'Acknowledge frustration and guide the conversation to a useful next step.':'Understand the student’s goals, concerns and study interests.',
+          'Investigate &amp; coordinate':'Review &amp; coordinate',
+          'Review the facts and coordinate with your team when action is needed.':'Review the enquiry and coordinate with Modoante for confirmed guidance.',
+          'Apply judgment':'Follow through',
+          'Handle exceptions within policy and route approvals to the right owner.':'Keep the student updated and route counselling or approvals to Modoante.',
+          '“My order arrived damaged. It was a gift.<br>I want a refund.”':'“I’m not sure I meet the entry requirements.<br>Can someone review my background?”',
+          'Evidence requested':'Details captured',
+          'Approval routed':'Review coordinated',
+          'Customer updated':'Student updated',
+          'Actions follow your policies, permissions and agreed scope.':'Guidance follows Modoante’s approved information and agreed scope.'
+          }
+          for old,new in changes.items(): t=t.replace(old,new)
+          icon='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="21" r="10" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 54v-6c0-11 9-17 20-17s20 6 20 17v6M22 42l10 6 10-6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>'
+          t=re.sub(r'(<div class="hc-customer">)<svg[\s\S]*?</svg>',lambda m:m[1]+icon,t,count=1)
+          assert 'My order' not in t and 'gift' not in t
+          s=s[:a]+t+s[b:];p.write_text(s)
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/modoante-student-fix.yml
+          git add aurora731-modoante.html
+          git commit -m "Replace remaining ecommerce message and parcel icon with student enquiry context"
+          git push
