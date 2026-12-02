@@ -1,0 +1,30 @@
+name: Improve savings readability
+on:
+  push:
+    paths: ['.github/workflows/readable-savings.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simplify slide
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('aurora731.html')
+          s=p.read_text()
+          a=s.index('<section id="slide-14"')
+          b=s.index('<section id="slide-15"',a)
+          s=s[:a]+"<section id=\"slide-14\" class=\"slide savings-case\" data-slide-height=\"900\" aria-label=\"Cost savings\">\n<div class=\"masthead\"><div class=\"wordmark\">Novara <span>CX</span></div><div>Cost savings · Illustrative monthly comparison</div></div>\n<div class=\"read-saving-title\"><h2>Less routine work.<br><em>Up to 46% lower cost.</em></h2><p>3,000 conversations / month<br><strong>Compare the same support workload.</strong></p></div>\n<div class=\"read-cost-heading\">MONTHLY COST AT 50% AI RESOLUTION</div>\n<div class=\"read-cost-row\"><div><strong>All-human in-house</strong><span>4 agents + operating overhead</span></div><div class=\"read-bar\"><i style=\"width:100%;background:#9b9e8b\"></i></div><b>₹2,03,000</b><span class=\"read-badge\">↑ Highest cost</span></div>\n<div class=\"read-cost-row\"><div><strong>AI + your team</strong><span>2 agents + AI + retained overhead</span></div><div class=\"read-bar\"><i style=\"width:90.64%;background:#8dab92\"></i></div><b>₹1,83,999</b><span class=\"read-badge\">9% lower</span></div>\n<div class=\"read-cost-row read-cost-best\"><div><strong>AI + Novara humans</strong><span>2 managed agents + AI</span></div><div class=\"read-bar\"><i style=\"width:73.89%;background:#275b40\"></i></div><b>₹1,49,999</b><span class=\"read-badge\">✓ 26% lower</span></div>\n<div class=\"read-saving-table\"><h3>More AI resolution. More savings.</h3><table><thead><tr><th>Monthly savings</th><th>40% AI</th><th>50% AI</th><th>70% AI</th></tr></thead><tbody><tr><th>AI + your team</th><td>₹19,001 <small>9%</small></td><td>₹19,001 <small>9%</small></td><td>₹53,501 <small>26%</small></td></tr><tr><th>AI + Novara humans</th><td>₹53,001 <small>26%</small></td><td>₹53,001 <small>26%</small></td><td><strong>₹93,001 <small>46%</small></strong></td></tr></tbody></table></div>\n<p class=\"read-saving-notes\">Model: 10 min/conversation; 26 days × 6 productive hours; ₹30,000 salary + 15% employer cost. Agents rounded up. Internal overhead: ₹65,000/month. Growth AI: ₹49,999; managed agents: ₹60,000 first + ₹40,000 second.</p>\n<p class=\"read-saving-notes\">46% applies at 70% AI resolution (₹1,09,999/month). Illustrative savings require staffing and overhead to adjust. Excludes GST, setup and third-party fees.</p>\n<div class=\"read-saving-footer\"><span>Source: Novara CX cost calculator</span><span>14 / 16</span></div>\n</section>"+s[b:]
+          s=s.replace('</head>', '<style id="readable-savings">'+"#slide-14.savings-case{height:900px!important;padding:36px 62px!important;box-sizing:border-box;color:#193f32;background:#f5f2e9}\n#slide-14 .masthead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d8dfd1;padding-bottom:22px;font:18px Arial}\n#slide-14 .wordmark{font:bold 28px Arial}#slide-14 .wordmark span{color:#829d87}\n.read-saving-title{display:flex;justify-content:space-between;align-items:center;margin:32px 0 26px}\n#slide-14 .read-saving-title h2{font:48px/1.12 Georgia,serif;letter-spacing:-1px;margin:0}\n.read-saving-title em{font-style:normal;color:#33704e}.read-saving-title p{font:20px/1.6 Arial;text-align:right;color:#4d6555;margin:0}\n.read-cost-heading{font:600 17px Arial;letter-spacing:1px;color:#5b715b;margin-bottom:12px}\n.read-cost-row{display:grid;grid-template-columns:330px 1fr 180px 160px;align-items:center;gap:22px;min-height:84px;border-bottom:1px solid #dce1d4}\n.read-cost-row strong{font:600 23px Arial}.read-cost-row div>span{display:block;font:17px/1.4 Arial;color:#526852;margin-top:7px}\n.read-bar{height:20px;background:#e2e6dc}.read-bar i{display:block;height:100%}\n.read-cost-row b{font:600 31px Arial;text-align:right;letter-spacing:-.6px}.read-badge{font:600 20px Arial;text-align:right;color:#64725b}\n.read-cost-best strong,.read-cost-best b,.read-cost-best .read-badge{color:#28633f}\n.read-saving-table{margin-top:24px}#slide-14 .read-saving-table h3{font:600 25px Arial;margin:0 0 12px}\n.read-saving-table table{width:100%;border-collapse:collapse;font:21px Arial}\n.read-saving-table th,.read-saving-table td{padding:12px 14px;text-align:right;border-bottom:1px solid #d8dfd0}\n.read-saving-table th:first-child{text-align:left}.read-saving-table thead{font-size:17px;color:#5e735a}\n.read-saving-table tbody th{font-weight:500}.read-saving-table small{font-size:18px;margin-left:10px;color:#4d7250}\n.read-saving-table tbody tr:last-child{background:#e7eddf}\n#slide-14 .read-saving-notes{font:16px/1.45 Arial;color:#53654f;margin:16px 0 0}\n.read-saving-footer{display:flex;justify-content:space-between;font:14px Arial;color:#75816e;margin-top:18px}\n@page savingsDetail{size:15in 9.375in;margin:0}@media print{#slide-14.savings-case{height:900px!important;min-height:900px!important;page:savingsDetail}}"+'</style></head>',1)
+          p.write_text(s)
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/readable-savings.yml
+          git add aurora731.html
+          git commit -m "Simplify savings slide and enlarge comparison typography"
+          git push
