@@ -1,0 +1,75 @@
+name: Redesign savings as a cost chart
+on:
+  push:
+    paths: ['.github/workflows/savings-cost-chart.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace pricing cards with a cost comparison
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('aurora731.html');s=p.read_text();a=s.index('<section id="slide-14"');b=s.index('<section id="slide-15"',a);t=s[a:b]
+          start=t.index('<div class="sc-options">');end=t.index('<div class="sc-sensitivity">',start)
+          chart='''<div class="sc-cost-chart" aria-label="Monthly cost comparison at 50 percent AI resolution">
+          <div class="sc-chart-row"><div class="sc-chart-label"><strong>All-human in-house</strong><span>4 internal agents</span></div><div class="sc-track"><div class="sc-cost-bar" style="width:100%"><span class="sc-segment sc-staff" style="flex:138000">Staff ₹1,38,000</span><span class="sc-segment sc-overhead" style="flex:65000">Overhead ₹65,000</span></div></div><div class="sc-chart-value"><strong>₹2,03,000</strong><span>Monthly baseline</span></div></div>
+          <div class="sc-chart-row"><div class="sc-chart-label"><strong>AI + your team</strong><span>2 internal agents + AI</span></div><div class="sc-track"><div class="sc-cost-bar" style="width:90.6399%"><span class="sc-segment sc-software" style="flex:49999">AI ₹49,999</span><span class="sc-segment sc-staff" style="flex:69000">Staff ₹69,000</span><span class="sc-segment sc-overhead" style="flex:65000">Overhead ₹65,000</span></div></div><div class="sc-chart-value"><strong>₹1,83,999</strong><span>Save ₹19,001 / month</span></div></div>
+          <div class="sc-chart-row sc-chart-novara"><div class="sc-chart-label"><strong>AI + Novara humans</strong><span>2 managed agents + AI</span></div><div class="sc-track"><div class="sc-cost-bar" style="width:73.8911%"><span class="sc-segment sc-software" style="flex:49999">AI ₹49,999</span><span class="sc-segment sc-managed-cost" style="flex:100000">Managed humans ₹1,00,000</span></div></div><div class="sc-chart-value"><strong>₹1,49,999</strong><span>Save ₹53,001 / month</span></div></div>
+          <div class="sc-chart-takeaways"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M6 14l5-5 4 3 4-7M15 5h4v4"/></svg><p><strong>Highest modeled cost</strong><span>Internal staffing + operating overhead</span></p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5h14v16M9 5V2h6v3M9 9h1m4 0h1m-6 4h1m4 0h1M9 21v-4h6v4"/></svg><p><strong>Overhead stays with you</strong><span>AI reduces the workload; your team owns CX</span></p></div><div class="sc-takeaway-best"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></svg><p><strong>Lower cost. Managed ownership.</strong><span>26% lower at this 50% base case</span></p></div></div></div>
+          '''
+          t=t[:start]+chart+t[end:];s=s[:a]+t+s[b:]
+          css='''
+          .sc-cost-chart{margin-top:29px;height:345px;display:flex;flex-direction:column;justify-content:space-between}
+          .sc-chart-row{display:grid;grid-template-columns:230px 1fr 205px;gap:22px;align-items:center;min-height:78px}
+          .sc-chart-label strong{display:block;font:600 19px/1.2 Arial,sans-serif;color:#4d6250}
+          .sc-chart-label>span{display:block;font-size:14px;color:#7b8975;margin-top:7px}
+          .sc-track{height:44px;background:#e5e9df;border-radius:3px}
+          .sc-cost-bar{height:44px;display:flex;overflow:hidden;border-radius:3px}
+          .sc-segment{display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;font:500 12px Arial,sans-serif;color:#fff;border-right:2px solid #f5f2ea}
+          .sc-staff{background:#8b9b8a;color:#183c31}
+          .sc-overhead{background:#b9b8a8;color:#3e503a}
+          .sc-software{background:#86ac91;color:#163d2a}
+          .sc-managed-cost{background:#26593f;color:#f0f6df}
+          .sc-chart-value{text-align:right}
+          .sc-chart-value>strong{font:600 30px/1.1 Arial,sans-serif;letter-spacing:-.8px;color:#53634e;font-variant-numeric:tabular-nums}
+          .sc-chart-value>span{display:block;font-size:14px;color:#7c8974;margin-top:7px}
+          .sc-chart-novara .sc-chart-value>strong,.sc-chart-novara .sc-chart-label strong{color:#275c3e}
+          .sc-chart-novara .sc-chart-value>span{color:#427242;font-weight:600}
+          .sc-chart-takeaways{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;border-top:1px solid #d3ddcc;padding-top:16px;margin-top:8px}
+          .sc-chart-takeaways>div{display:flex;gap:12px;align-items:flex-start}
+          .sc-chart-takeaways svg{width:29px;height:29px;flex:none;stroke:#8e9a80;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+          .sc-chart-takeaways p{font-size:14px;line-height:1.4}
+          .sc-chart-takeaways strong{display:block;font-size:16px;font-weight:600;color:#607655}
+          .sc-chart-takeaways p>span{display:block;font-size:12px;margin-top:4px;color:#849278}
+          .sc-chart-takeaways .sc-takeaway-best svg{stroke:#2d7345}
+          .sc-chart-takeaways .sc-takeaway-best strong{color:#2d693f}
+          '''
+          s=s.replace('</head>','<style id="savings-cost-chart">'+css+'</style></head>',1)
+          assert 'class="sc-options"' not in t
+          p.write_text(s)
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/savings-cost-chart.yml
+          git add aurora731.html
+          git commit -m "Replace savings pricing cards with stacked cost bars and icon takeaways"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deployment
+        uses: actions/deploy-pages@v4
