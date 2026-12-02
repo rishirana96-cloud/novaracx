@@ -1,0 +1,23 @@
+name: Align university card baselines
+on:
+  push:
+    paths: ['.github/workflows/campus-card-baseline.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('aurora731-modoante.html');s=p.read_text();s=s.replace('</head>','<style id="campus-card-baseline">#slide-8 .mu-thread{display:flex;flex-direction:column}#slide-8 .mu-message{flex-shrink:0}#slide-8 .mu-card{margin-top:auto;flex-shrink:0}</style></head>',1);p.write_text(s)
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/campus-card-baseline.yml
+          git add aurora731-modoante.html
+          git commit -m "Align all university card baselines above input bars"
+          git push
