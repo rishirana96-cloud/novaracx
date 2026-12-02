@@ -1,0 +1,53 @@
+name: Remove repeated feature points
+on:
+  push:
+    paths: ['.github/workflows/deduplicate-analytics.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Focus analytics copy
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('aurora731.html')
+          s=p.read_text()
+          a=s.index('<section id="slide-11"')
+          b=s.index('<section id="slide-12"',a)
+          old=s[a:b]
+          assert 'pw-capabilities' in old
+          new=old.replace('Visibility &amp; control','Analytics &amp; reporting').replace('Visibility & control','Analytics &amp; reporting').replace('Monitor support performance and improve the operation.','Understand support performance and turn your data into useful reports.')
+          start=new.index('<aside class="pw-capabilities">')
+          end=new.index('</aside>',start)+len('</aside>')
+          aside='''<aside class="pw-analytics"><div class="pw-point"><h3>AI &amp; human performance</h3><p>Monitor conversation volume, resolution and response times.</p></div><div class="pw-point"><h3>Trends &amp; sentiment</h3><p>Compare periods and see how customer sentiment changes.</p></div><div class="pw-point"><h3>Focused reporting</h3><p>Build reports around your questions, group the data and export the results.</p></div></aside>'''
+          new=new[:start]+aside+new[end:]
+          assert all(x not in new for x in ['<h3>QA audits</h3>','<h3>Knowledge base</h3>','<h3>Customer profiles</h3>','<h3>AI controls</h3>'])
+          s=s[:a]+new+s[b:]
+          p.write_text(s)
+          print('Analytics slide now focuses on performance, trends and reporting. Other features unchanged.')
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/deduplicate-analytics.yml
+          git add aurora731.html
+          git commit -m "Focus analytics slide on performance and reporting without repeated features"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deployment
+        uses: actions/deploy-pages@v4
