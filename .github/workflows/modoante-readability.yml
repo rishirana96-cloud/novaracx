@@ -1,0 +1,32 @@
+name: Final Modoante readability pass
+on:
+  push:
+    paths: ['.github/workflows/modoante-readability.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('aurora731-modoante.html');s=p.read_text()
+          s=s.replace('More orders. More conversations.','More enquiries. More conversations.')
+          s=s.replace('“Which university is right for me?”','“Which university fits me?”').replace('I want to compare courses and entry requirements.','Compare courses and requirements.')
+          s=s.replace('“Am I eligible for this course?”','“Am I eligible?”').replace('Can someone help me understand the requirements?','Please review my background.')
+          s=s.replace('“Still waiting for my counselling update.”','“Any counselling update?”')
+          s=s.replace('Where is<br>my order?','Am I<br>eligible?')
+          s=s.replace('Illustrative flow. Order lookup requires a connected system; actions follow your policies and permissions.','Illustrative flow. Guidance uses approved course information; decisions and actions follow agreed permissions.')
+          s=s.replace('If eligibility depends on a student’s individual background, a human agent reviews the enquiry and coordinates with Modoante.','For individual eligibility questions, a human agent reviews the background and coordinates with Modoante.')
+          s=s.replace('</head>','<style id="final-readability-pass">'+".slide .masthead-note{font-size:15px}\n.slide>.eyebrow,.slide>.hc-eyebrow{font-size:13px!important}\n.slide>.footer{font-size:12px}\n#slide-2 .incoming{height:122px!important;padding:12px 18px!important}\n#slide-2 .incoming p{font-size:22px;line-height:1.2;margin-top:8px}\n#slide-2 .incoming small{font-size:14px;line-height:1.3;margin-top:6px;color:#51694e}\n#slide-2 .incoming.website p{font-size:22px}\n#slide-3 .s3-ai p,#slide-3 .s3-resolved p,#slide-3 .s3-human>p{font-size:17px;line-height:1.4}\n#slide-3 .s3-label{font-size:13px}\n#slide-3 .s3-context{font-size:14px;line-height:1.4}\n#slide-3 .s3-context span{font-size:14px}\n#slide-3 .s3-foundation article p{font-size:16px;line-height:1.4}\n#slide-3 .s3-knowledge{font-size:12px}\n#slide-4 .hc-skills article p,#slide-5 .hc-skills article p{font-size:18px;line-height:1.4}\n#slide-4 .ai-care-dialog .hc-reply p{font-size:18px;line-height:1.35}\n#slide-4 .ai-care-dialog .hc-customer p{font-size:21px;line-height:1.2}\n#slide-4 .ai-care-example{padding:7px 0}\n#slide-4 .hc-note,#slide-5 .hc-note{font-size:12px;line-height:1.35}\n#slide-5 .hc-handoff p{font-size:16px;line-height:1.35}\n#slide-5 .hc-history-events article p{font-size:16px;line-height:1.3}\n#slide-5 .hc-history-events article b{font-size:15px}\n#slide-7 .cred-summary,#slide-7 .cred-results p{font-size:18px;line-height:1.45;color:#5c6c55}\n#slide-7 .cred-founder>p{font-size:16px}\n#slide-7 .cred-note{font-size:13px;line-height:1.4}\n#slide-12 .fx-copy>small{font-size:13px;line-height:1.3}\n#slide-13 .s8-capabilities article p{font-size:17px;line-height:1.35}\n#slide-14.pricing-overview .po-cards small{font-size:20px}\n#slide-14.pricing-overview .po-cards p{font-size:21px}\n#slide-14.pricing-overview .po-cards article>div{font-size:19px}\n"+'</style></head>',1)
+          p.write_text(s)
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/modoante-readability.yml
+          git add aurora731-modoante.html
+          git commit -m "Improve supporting text readability and contain student enquiry messages"
+          git push
