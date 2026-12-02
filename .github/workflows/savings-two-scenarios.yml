@@ -1,0 +1,38 @@
+name: Remove duplicate savings scenario
+on:
+  push:
+    paths: ['.github/workflows/savings-two-scenarios.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('aurora731.html');s=p.read_text()
+          a=s.index('<section id="slide-14"');b=s.index('<section id="slide-15"',a);t=s[a:b]
+          start=t.index('<table>');end=t.index('</table>',start)+len('</table>')
+          table=t[start:end]
+          table=re.sub(r'(<tr>)(.*?)(</tr>)',lambda m:m[1]+re.sub(r'(<t[hd][^>]*>.*?</t[hd]>)',lambda q:q[0],m[2]),table,flags=re.S)
+          rows=re.findall(r'<tr>.*?</tr>',table,re.S)
+          for row in rows:
+              cells=list(re.finditer(r'<t[hd][^>]*>.*?</t[hd]>',row,re.S))
+              assert len(cells)==4
+              cell=cells[1]
+              table=table.replace(row,row[:cell.start()]+row[cell.end():])
+          t=t[:start]+table+t[end:]
+          s=s[:a]+t+s[b:]
+          css='''#slide-14 .read-saving-table th:nth-child(3),#slide-14 .read-saving-table td:nth-child(3){border-left:0;border-right:0;background:transparent}#slide-14 .read-saving-table th:nth-child(2),#slide-14 .read-saving-table td:nth-child(2){border-left:1px solid #b5c7a8;border-right:1px solid #b5c7a8;background:#e6eddc}#slide-14 .read-saving-table thead th:nth-child(2){color:#275c3a}#slide-14 .read-saving-table th:first-child{width:46%}#slide-14 .read-saving-table th:not(:first-child){width:27%}'''
+          s=s.replace('</head>','<style id="savings-two-scenarios">'+css+'</style></head>',1);p.write_text(s)
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/savings-two-scenarios.yml
+          git add aurora731.html
+          git commit -m "Remove duplicate 40 percent scenario from savings slide"
+          git push
