@@ -1,0 +1,119 @@
+name: Add cost savings slide
+on:
+  push:
+    paths: ['.github/workflows/add-cost-savings.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  savings:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add verified savings comparison
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re,math
+          p=Path('aurora731.html');s=p.read_text()
+          assert len(re.findall(r'<section id="slide-\d+"',s))==15
+          assert 'class="slide savings-case"' not in s
+          salary=30000*1.15
+          capacity=26*6
+          baseline=math.ceil(3000*10/60/capacity)*salary+65000
+          rows=[]
+          for rate in (.4,.5,.7):
+           agents=math.ceil(3000*(1-rate)*10/60/capacity)
+           ai=49999+agents*salary+65000
+           managed=49999+60000+max(0,agents-1)*40000
+           rows.append((agents,ai,managed))
+          assert baseline==203000 and rows[1]==(2,184999,149999)
+          assert rows[2]==(1,149499,109999)
+          # Make room before the current pricing slide.
+          s=s.replace('id="slide-15"','id="slide-16"').replace('id="slide-14"','id="slide-15"')
+          s=re.sub(r'(<span class="folio">)(\d+) / 15(</span>)',lambda m:m[1]+f'{int(m[2])+1 if int(m[2])>=14 else int(m[2]):02} / 16'+m[3],s)
+          s=s.replace('>1 / 15</output>','>1 / 16</output>')
+          slide='''<section id="slide-14" class="slide savings-case" data-title="Illustrative cost savings at 50% automation"><header class="masthead"><div class="wordmark"><img src="assets/logo-mark.png" alt=""><span>Novara <b>CX</b></span></div><span class="masthead-note">Cost savings / Illustrative monthly comparison</span></header>
+          <div class="sc-title"><h2>Automate half the workload.<br>Save ₹53,001 every month.</h2><aside><strong>26<span>%</span></strong><p>lower monthly cost<br>with AI + Novara humans</p></aside></div>
+          <p class="sc-scenario"><strong>3,000 conversations / month</strong><span>50% assumed AI resolution</span><span>250 human-handling hours freed</span></p>
+          <div class="sc-options">
+          <article class="sc-baseline"><p class="sc-label">ALL-HUMAN IN-HOUSE</p><strong class="sc-price">₹2,03,000</strong><p class="sc-team">4 in-house agents + operating overhead</p><div class="sc-meter"><i style="width:100%"></i></div><p class="sc-result">Your comparison baseline</p><div class="sc-breakdown"><span>Staffing <b>₹1,38,000</b></span><span>Leadership, tools &amp; hiring <b>₹65,000</b></span></div></article>
+          <article class="sc-ai"><p class="sc-label">AI + YOUR EXISTING TEAM</p><strong class="sc-price">₹1,84,999</strong><p class="sc-team">2 in-house agents + managed AI</p><div class="sc-meter"><i style="width:91.1325%"></i></div><p class="sc-result">Save ₹18,001 <small>/ month · 9%</small></p><div class="sc-breakdown"><span>Growth AI + staffing <b>₹1,19,999</b></span><span>Internal overhead retained <b>₹65,000</b></span></div></article>
+          <article class="sc-managed"><p class="sc-label">AI + NOVARA HUMANS</p><strong class="sc-price">₹1,49,999</strong><p class="sc-team">2 managed agents + managed AI</p><div class="sc-meter"><i style="width:73.8911%"></i></div><p class="sc-result">Save ₹53,001 <small>/ month · 26%</small></p><div class="sc-breakdown"><span>Growth AI <b>₹49,999</b></span><span>Full human capacity, 2 agents <b>₹1,00,000</b></span></div></article>
+          </div>
+          <div class="sc-sensitivity"><div class="sc-sensitivity-title"><h3>How savings change</h3><p>Monthly savings versus the same in-house baseline</p></div><table aria-label="Savings at 40, 50 and 70 percent automation"><thead><tr><th>AI resolution</th><th>40%</th><th class="sc-selected">50% assumed</th><th>70%</th></tr></thead><tbody><tr><th>AI + your team</th><td>₹18,001 · 9%</td><td class="sc-selected">₹18,001 · 9%</td><td>₹53,501 · 26%</td></tr><tr><th>AI + Novara humans</th><td>₹53,001 · 26%</td><td class="sc-selected">₹53,001 · 26%</td><td>₹93,001 · 46%</td></tr></tbody></table></div>
+          <div class="sc-assumptions"><p><strong>Model:</strong> 10 min/conversation; 26 days × 6 productive handling hours/agent/day; ₹30,000 salary + 15% employer overhead. Agents rounded up.</p><p><strong>Internal overhead:</strong> ₹45,000 leadership/QA + ₹10,000 tools + ₹10,000 hiring/training per month. Avoided only in the fully managed scenario.</p><p><strong>Scope:</strong> Growth AI covers all 3,000 conversations, including escalations; Full human capacity ₹60,000 first agent + ₹40,000 second. Excludes GST and setup, channel or other third-party fees.</p><p class="sc-caveat">Illustrative estimate, not guaranteed savings. Cash savings require staffing and overhead to adjust; retaining the same team frees capacity rather than automatically reducing payroll.</p></div>
+          <footer class="footer"><span>Source: Novara CX cost calculator · Assumptions reviewed 2 Dec 2026</span><span class="folio">14 / 16</span></footer></section>'''
+          pos=s.index('<section id="slide-15"')
+          s=s[:pos]+slide+s[pos:]
+          css='''
+          .savings-case{background:#f5f2ea;color:#183c31}
+          .sc-title{display:flex;align-items:center;justify-content:space-between;margin-top:24px}
+          .sc-title h2{font-size:44px;line-height:1.08;letter-spacing:-1.3px;margin:0;max-width:1000px}
+          .sc-title aside{text-align:right;padding-right:4px;flex:none}
+          .sc-title aside>strong{font:600 76px/.95 Arial,sans-serif;letter-spacing:-4px;color:#346d50}
+          .sc-title aside>strong span{font-size:40px;letter-spacing:-2px}
+          .sc-title aside p{font-size:14px;line-height:1.35;color:#6d816f;margin-top:7px}
+          .sc-scenario{display:flex;gap:23px;margin-top:18px;font-size:15px;line-height:1.4;color:#788576}
+          .sc-scenario strong{color:#41674e;font-weight:600}
+          .sc-scenario>span{border-left:1px solid #cbd7c6;padding-left:23px}
+          .sc-options{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:21px}
+          .sc-options article{border:1px solid #d7dfd1;border-radius:13px;padding:21px 22px 18px;background:#ffffff9e;height:239px}
+          .sc-label{font-size:11px;font-weight:700;letter-spacing:1.1px;color:#7c8b79}
+          .sc-price{display:block;font:600 39px/1.1 Arial,sans-serif;letter-spacing:-1.5px;margin-top:13px;color:#254637}
+          .sc-team{font-size:14px;line-height:1.35;margin-top:8px;color:#71816e}
+          .sc-meter{height:7px;background:#e4e9df;border-radius:5px;overflow:hidden;margin:18px 0 17px}
+          .sc-meter i{display:block;height:100%;border-radius:5px;background:#b1bca9}
+          .sc-result{font-size:20px;font-weight:600;letter-spacing:-.4px;line-height:1.25;color:#486445}
+          .sc-result small{font-size:13px;font-weight:400;letter-spacing:0}
+          .sc-breakdown{border-top:1px solid #dce4d7;margin-top:13px;padding-top:10px;font-size:11px;line-height:1.65;color:#8a9583}
+          .sc-breakdown span{display:flex;justify-content:space-between;gap:10px}
+          .sc-breakdown b{font-weight:500;white-space:nowrap}
+          .sc-ai .sc-meter i{background:#8baa84}
+          .sc-managed{background:#244d3b!important;border-color:#244d3b!important}
+          .sc-managed .sc-label{color:#b6cda7}
+          .sc-managed .sc-price{color:#f4f5e9}
+          .sc-managed .sc-team{color:#b8cdb7}
+          .sc-managed .sc-meter{background:#ffffff12}
+          .sc-managed .sc-meter i{background:#d4e5a2}
+          .sc-managed .sc-result{color:#e1edb5}
+          .sc-managed .sc-breakdown{border-color:#ffffff20;color:#b3c8ac}
+          .sc-sensitivity{display:grid;grid-template-columns:310px 1fr;gap:24px;align-items:center;border-top:1px solid #cfdac8;border-bottom:1px solid #cfdac8;margin-top:21px;padding:12px 0}
+          .sc-sensitivity-title h3{font-size:21px;letter-spacing:-.4px;margin:0 0 6px}
+          .sc-sensitivity-title p{font-size:12px;line-height:1.4;color:#82907b;max-width:270px}
+          .sc-sensitivity table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.3;text-align:center}
+          .sc-sensitivity th,.sc-sensitivity td{padding:6px 12px;white-space:nowrap}
+          .sc-sensitivity thead th{font-size:11px;font-weight:600;color:#819074}
+          .sc-sensitivity tbody th{text-align:left;font-weight:500;color:#597452}
+          .sc-sensitivity tbody td{color:#5f7756}
+          .sc-sensitivity .sc-selected{background:#e7eddf;color:#325d3d;font-weight:600}
+          .sc-assumptions{margin-top:15px;font-size:11px;line-height:1.4;color:#84907c}
+          .sc-assumptions p{margin:0 0 4px}
+          .sc-assumptions strong{font-weight:600;color:#718269}
+          .sc-assumptions .sc-caveat{color:#64785e;font-size:11px;margin-top:6px}
+          '''
+          s=s.replace('</head>','<style>'+css+'</style></head>',1)
+          assert len(re.findall(r'<section id="slide-\d+"',s))==16
+          p.write_text(s)
+          print('Added savings slide before pricing; calculator arithmetic verified.')
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/add-cost-savings.yml
+          git add aurora731.html
+          git commit -m "Add cost savings comparison with 50 percent automation and sensitivity range"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deployment
+        uses: actions/deploy-pages@v4
