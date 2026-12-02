@@ -1,0 +1,28 @@
+name: Refine mobile launch placement
+on:
+  push:
+    paths: ['.github/workflows/launch-placement.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('aurora731.html');s=p.read_text();a=s.index('<section id="slide-13"');b=s.index('<section id="slide-14"',a);t=s[a:b]
+          t=t.replace('<div class="app-launch-badge"><span></span>LAUNCHING SOON</div>','')
+          t=t.replace('<span class="masthead-note">NovaraDesk / App</span>','<span class="masthead-note app-launch-header"><span>NovaraDesk / App</span><b>LAUNCHING SOON</b></span>')
+          s=s[:a]+t+s[b:]
+          css='''#slide-13 .app-launch-header{display:flex;align-items:center;gap:20px}#slide-13 .app-launch-header b{font:600 16px/1 Arial;letter-spacing:1px;color:#d0ddc2;border:1px solid #708667;border-radius:4px;padding:9px 12px;background:transparent}'''
+          s=s.replace('</head>','<style id="launch-header-refined">'+css+'</style></head>',1);p.write_text(s)
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/launch-placement.yml
+          git add aurora731.html
+          git commit -m "Move launch status to a quiet outlined label in app slide header"
+          git push
