@@ -1,0 +1,30 @@
+name: Emphasize mobile launch status
+on:
+  push:
+    paths: ['.github/workflows/mobile-launch.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('aurora731.html');s=p.read_text()
+          a=s.index('<section id="slide-13"');b=s.index('<section id="slide-14"',a);t=s[a:b]
+          assert '<span>LAUNCHING SOON</span>' in t
+          t=t.replace('<span>LAUNCHING SOON</span>','')
+          t=t.replace('<h2','<div class="app-launch-badge"><span></span>LAUNCHING SOON</div><h2',1)
+          s=s[:a]+t+s[b:]
+          css='''#slide-13 .app-launch-badge{display:inline-flex;align-items:center;gap:12px;padding:11px 19px;margin:17px 0 18px;background:#dcebb9;color:#173f2b;border:1px solid #dcebb9;border-radius:6px;font:700 23px/1.15 Arial;letter-spacing:1.5px}#slide-13 .app-launch-badge span{display:block;width:9px;height:9px;background:#34684b;border-radius:50%}#slide-13 .app-copy-redesign h2{margin-top:0}#slide-13 .s8-availability{margin-top:18px}'''
+          s=s.replace('</head>','<style id="mobile-launch-prominent">'+css+'</style></head>',1);p.write_text(s)
+          
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/mobile-launch.yml
+          git add aurora731.html
+          git commit -m "Make mobile app launching soon status prominent above headline"
+          git push
