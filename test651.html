@@ -1387,6 +1387,19 @@ body>header .nav-links a{color:#53655b}body>header .nav-links a:hover,body>heade
 </style>
 
 
+<style id="novara-yourlio-pricing">
+#novara-plan-switcher .npl-yourlio-plans{grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch}
+#novara-plan-switcher .npl-yourlio-plans .npl-desk-plan{position:relative}
+#novara-plan-switcher .npl-desk-volume{font-size:.78rem;line-height:1.45;color:#31583b;font-weight:700;margin:-4px 0 11px}
+#novara-plan-switcher .npl-plan-tag{display:inline-flex;align-self:flex-start;margin:-8px 0 8px;padding:4px 9px;border-radius:999px;background:#173c28;color:#fff;font-size:.58rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+#novara-plan-switcher .npl-yourlio-featured{border-color:#82a88d;box-shadow:0 12px 28px rgba(37,79,55,.12)}
+#novara-plan-switcher .npl-yourlio-unlimited{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1.4fr auto;align-items:center;gap:20px;background:#eef3e9!important}
+#novara-plan-switcher .npl-yourlio-unlimited .npl-desk-price{margin:7px 0 5px!important}
+#novara-plan-switcher .npl-yourlio-unlimited ul{margin:0!important}
+#novara-plan-switcher .npl-yourlio-unlimited>a{white-space:nowrap}
+@media(max-width:1100px) and (min-width:681px){#novara-plan-switcher .npl-yourlio-plans{grid-template-columns:repeat(2,minmax(0,1fr))!important}#novara-plan-switcher .npl-yourlio-unlimited{grid-column:1/-1}}
+@media(max-width:680px){#novara-plan-switcher .npl-yourlio-plans{grid-template-columns:1fr!important}#novara-plan-switcher .npl-yourlio-unlimited{grid-column:auto;display:flex!important;flex-direction:column;align-items:stretch;gap:8px}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#mvp-home">Skip to main content</a>
@@ -1923,42 +1936,77 @@ body>header .nav-links a{color:#53655b}body>header .nav-links a:hover,body>heade
     </button>
   </div>
   <div class="npl-desk" id="npl-desk" role="tabpanel" aria-labelledby="npl-tab-desk" tabindex="0">
-    <div class="npl-desk-plans">
+    <div class="npl-desk-plans npl-yourlio-plans">
       <article class="npl-desk-plan">
         <h4>Starter</h4>
-        <p class="npl-desk-price">₹2,999 <small>/month + GST</small></p>
-        <ul aria-label="Plan inclusions">
-          <li>3 agent seats</li>
-          <li>1,500 monthly conversations</li>
-          <li>Shared inbox, tickets and assignments</li>
-          <li>Customer profiles and conversation history</li>
-          <li>Support dashboards and reporting</li>
+        <p class="npl-desk-price">$49 <small>/month</small></p>
+        <p class="npl-desk-volume">250 conversations included each month</p>
+        <ul aria-label="Starter plan inclusions">
+          <li>Extra conversations: $0.30 each</li>
+          <li>One shopper memory across every channel</li>
+          <li>AI product recommendations</li>
+          <li>Custom brand voice and persona</li>
+          <li>2 stores · Unlimited team seats</li>
+          <li>Email support</li>
         </ul>
-        <a href="#mvp-contact">Ask about NovaraDesk</a>
+        <a href="#mvp-contact">Ask about Starter</a>
       </article>
       <article class="npl-desk-plan">
         <h4>Growth</h4>
-        <p class="npl-desk-price">₹6,999 <small>/month + GST</small></p>
-        <ul aria-label="Plan inclusions">
-          <li>10 agent seats</li>
-          <li>3,000 monthly conversations</li>
-          <li>Shared inbox, tickets and assignments</li>
-          <li>Customer profiles and conversation history</li>
-          <li>Support dashboards and reporting</li>
+        <p class="npl-desk-price">$119 <small>/month</small></p>
+        <p class="npl-desk-volume">700 conversations included each month</p>
+        <ul aria-label="Growth plan inclusions">
+          <li>Extra conversations: $0.25 each</li>
+          <li>Everything in Starter, plus AI training and corrections</li>
+          <li>Full AI profile of every shopper</li>
+          <li>Monthly reports and analytics</li>
+          <li>5 stores · Unlimited team seats</li>
+          <li>Priority support</li>
         </ul>
-        <a href="#mvp-contact">Ask about NovaraDesk</a>
+        <a href="#mvp-contact">Ask about Growth</a>
+      </article>
+      <article class="npl-desk-plan npl-yourlio-featured">
+        <span class="npl-plan-tag">Most popular</span>
+        <h4>Pro</h4>
+        <p class="npl-desk-price">$249 <small>/month</small></p>
+        <p class="npl-desk-volume">2,500 conversations included each month</p>
+        <ul aria-label="Pro plan inclusions">
+          <li>Extra conversations: $0.15 each</li>
+          <li>Everything the agent can do, at scaling volume</li>
+          <li>Trained on 75,000 pages</li>
+          <li>Monthly reports and analytics</li>
+          <li>10 stores · Unlimited team seats</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#mvp-contact">Ask about Pro</a>
       </article>
       <article class="npl-desk-plan">
         <h4>Scale</h4>
-        <p class="npl-desk-price">₹14,999 <small>/month + GST</small></p>
-        <ul aria-label="Plan inclusions">
-          <li>25 agent seats</li>
-          <li>6,000 monthly conversations</li>
-          <li>Shared inbox, tickets and assignments</li>
-          <li>Customer profiles and conversation history</li>
-          <li>Support dashboards and reporting</li>
+        <p class="npl-desk-price">$399 <small>/month</small></p>
+        <p class="npl-desk-volume">5,000 conversations included each month</p>
+        <ul aria-label="Scale plan inclusions">
+          <li>Extra conversations: $0.12 each</li>
+          <li>Dedicated success manager</li>
+          <li>Trained on 300,000 pages</li>
+          <li>Monthly reports and analytics</li>
+          <li>20 stores · Unlimited team seats</li>
+          <li>Priority support</li>
         </ul>
-        <a href="#mvp-contact">Ask about NovaraDesk</a>
+        <a href="#mvp-contact">Ask about Scale</a>
+      </article>
+      <article class="npl-desk-plan npl-yourlio-unlimited">
+        <div>
+          <h4>Unlimited</h4>
+          <p class="npl-desk-price">From $699 <small>/month</small></p>
+          <p class="npl-desk-volume">Up to 30,000 AI conversations a month across all channels</p>
+        </div>
+        <ul aria-label="Unlimited plan inclusions">
+          <li>Everything in Scale</li>
+          <li>One monthly allowance shared across all channels</li>
+          <li>Custom quoted monthly price</li>
+          <li>Need more than 30,000? Talk to our team</li>
+        </ul>
+        <a href="#mvp-contact">Discuss volume pricing</a>
       </article>
     </div>
   </div>
