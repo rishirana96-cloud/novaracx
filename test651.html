@@ -13304,25 +13304,24 @@ transform:none!important;transition:border-color .2s ease,background .2s ease!im
 
 
 <style id="novara-offering-cards-v2">
-#mvp-pricing #novara-plan-switcher .npl-offering-cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;background:none!important;border:0!important;padding:0!important;border-radius:0!important}
-#mvp-pricing .npl-offering-cards>button{display:flex!important;flex-direction:column!important;align-items:stretch!important;text-align:left!important;gap:0!important;white-space:normal!important;min-width:0!important;padding:26px!important;border:1px solid #c9d7c9!important;border-radius:20px!important;background:#f7f7ef!important;color:#163c29!important;box-shadow:none!important;transform:none!important}
-#mvp-pricing .npl-offering-cards>button[aria-selected="true"]{background:#e5eedf!important;border-color:#426b4d!important;box-shadow:inset 0 0 0 1px #426b4d!important}
-#mvp-pricing .npl-offering-cards>button:hover{border-color:#426b4d!important}
+#mvp-pricing #novara-plan-switcher .npl-offering-cards{display:grid!important;width:100%!important;max-width:none!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;background:none!important;border:0!important;padding:0!important;border-radius:0!important;margin:28px 0 0!important}
+#mvp-pricing #novara-plan-switcher .npl-offering-cards>button{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;text-align:left!important;gap:0!important;white-space:normal!important;min-width:0!important;padding:24px!important;border:1px solid #c8d5c6!important;border-radius:16px!important;background:#f4f5ed!important;color:#163c29!important;box-shadow:none!important;transform:none!important;overflow:hidden!important}
+#mvp-pricing #novara-plan-switcher .npl-offering-cards>button[aria-selected="true"]{background:#e4eddf!important;border-color:#54785b!important}
 #mvp-pricing .npl-offering-cards>button:focus-visible{outline:3px solid #8bad80;outline-offset:4px}
-#mvp-pricing .offer-number{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#5c785f;margin-bottom:22px;font-weight:700}
-#mvp-pricing .npl-offering-cards .npl-plan-caption{display:block!important}
-#mvp-pricing .npl-offering-cards .npl-plan-caption strong{display:block!important;font-family:"Cabinet Grotesk",sans-serif!important;font-size:29px!important;line-height:1.1!important;color:#163c29!important;letter-spacing:-.035em}
-#mvp-pricing .npl-offering-cards .npl-plan-caption small{display:block!important;margin-top:9px!important;font-size:16px!important;line-height:1.4!important;color:#355a3e!important}
-#mvp-pricing .offer-description{font-size:13px;line-height:1.7;color:#627565;margin:15px 0 22px;min-height:67px;font-weight:400}
-#mvp-pricing .offer-ownership{display:grid;gap:9px;border-top:1px solid #cddacb;padding:17px 0;margin-top:auto;font-size:11px}
-#mvp-pricing .offer-ownership>span{display:flex;justify-content:space-between;gap:8px;color:#607464}
-#mvp-pricing .offer-ownership b{color:#244e34;font-weight:650}
-#mvp-pricing .offer-price{display:block;font-size:11px;color:#607464;margin:12px 0 20px}
-#mvp-pricing .offer-price b{font-size:26px;color:#173f2a;letter-spacing:-.035em;margin-left:4px}
-#mvp-pricing .offer-price small{display:block;font-size:10px;margin-top:3px}
-#mvp-pricing .offer-action{display:flex;justify-content:space-between;gap:8px;padding:12px 15px;border-radius:99px;border:1px solid #adc3ab;font-size:12px;font-weight:650;color:#244c32}
+#mvp-pricing .offer-number{display:block;font-size:9px!important;letter-spacing:.12em;text-transform:uppercase;color:#657b66;margin-bottom:17px;font-weight:650}
+#mvp-pricing #novara-plan-switcher .npl-offering-cards .npl-plan-caption{display:block!important;text-align:left!important}
+#mvp-pricing #novara-plan-switcher .npl-offering-cards .npl-plan-caption strong{display:block!important;font-family:"Cabinet Grotesk",sans-serif!important;font-size:25px!important;line-height:1.2!important;color:#163c29!important;letter-spacing:-.035em!important;white-space:nowrap!important}
+#mvp-pricing #novara-plan-switcher .npl-offering-cards .npl-plan-caption small{display:block!important;margin-top:8px!important;font-size:13px!important;line-height:1.5!important;color:#506b56!important;font-weight:500!important}
+#mvp-pricing .offer-description{display:block;font-size:12px!important;line-height:1.65!important;color:#657769;margin:12px 0 20px!important;min-height:60px;font-weight:400!important}
+#mvp-pricing .offer-ownership{display:grid;gap:10px;border-top:1px solid #cdd9ca;padding:16px 0;margin-top:auto;font-size:11px!important}
+#mvp-pricing .offer-ownership>span{display:flex;justify-content:space-between;gap:8px;color:#697c6b}
+#mvp-pricing .offer-ownership b{color:#254b32;font-weight:600}
+#mvp-pricing .offer-price{display:block;font-size:10px!important;color:#657769;margin:6px 0 18px!important}
+#mvp-pricing .offer-price b{font-size:25px!important;line-height:1.3;color:#173f2a;letter-spacing:-.035em;margin-left:5px}
+#mvp-pricing .offer-price small{display:block;font-size:10px!important;margin-top:2px;font-weight:400}
+#mvp-pricing .offer-action{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;border-radius:8px;border:1px solid #b5c8b2;font-size:11px!important;font-weight:600;color:#244c32;margin-top:auto}
 #mvp-pricing button[aria-selected="true"] .offer-action{background:#244c32;color:#fff;border-color:#244c32}
-#mvp-pricing .offer-progression{text-align:center;color:#a8bbaa;font-size:12px;margin:20px auto 32px;line-height:1.7}
+#mvp-pricing .offer-progression{text-align:center;color:#829b87;font-size:11px;margin:18px auto 30px;line-height:1.7}
 #novara-plan-switcher .npl-yourlio-plans{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-@media(max-width:800px){#mvp-pricing #novara-plan-switcher .npl-offering-cards{grid-template-columns:1fr!important}#mvp-pricing .offer-description{min-height:0}#novara-plan-switcher .npl-yourlio-plans{grid-template-columns:1fr!important}}
+@media(max-width:800px){#mvp-pricing #novara-plan-switcher .npl-offering-cards{grid-template-columns:1fr!important;max-width:none!important}#mvp-pricing .offer-description{min-height:0}#novara-plan-switcher .npl-yourlio-plans{grid-template-columns:1fr!important}}
 </style>
